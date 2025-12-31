@@ -1,0 +1,21 @@
+SINCE="2025-01-01"
+UNTIL="2025-12-31"
+
+ORG_NAME="my-org"
+
+AUTO_CLONE=true
+DEFAULT_BRANCH_ONLY=true
+
+TOP_N=10
+TOP_DAYS_N=10
+
+OUT_CSV="wrapped_by_repo.csv"
+OUT_SUMMARY="wrapped_summary.txt"
+OUT_JSON="wrapped.json"
+
+# Extra output (post-processing)
+GENERATE_HTML=true
+GENERATE_NOTION_MD=true
+
+OUT_HTML="wrapped.html"
+OUT_NOTION_MD="NOTION.md"

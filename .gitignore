@@ -1,0 +1,4 @@
+github-wrapped/
+github-wrapped/*
+.DS_Store
+*.conf
