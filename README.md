@@ -195,6 +195,20 @@ The HTML report features:
 - Time analytics (top hours, weekday distribution)
 - Repository leaderboard with activity bars
 
+#### Screenshots
+
+**Hero section with KPIs and highlights:**
+
+![GitHub Wrapped - Hero and KPIs](screen.png)
+
+*The report opens with an eye-catching hero section showing the analysis period, followed by key metrics (total commits, lines added/removed, churn) and highlights cards displaying the top repository, most active hour, and busiest weekday.*
+
+**Contributors and time analytics:**
+
+![GitHub Wrapped - Contributors and Time Analytics](screen2.png)
+
+*Detailed tables showing top contributors ranked by commits and by code churn, plus time-based analytics including most active hours and weekday distribution.*
+
 ### Notion Markdown
 
 The Markdown output is optimized for Notion import:

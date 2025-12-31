@@ -227,7 +227,7 @@ generate_html_from_json() {
     }
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-dark); color: var(--text-primary); min-height: 100vh; line-height: 1.5; }
     .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-    .hero { padding: 80px 0 60px; text-align: center; background: var(--gradient-hero); position: relative; overflow: hidden; }
+    .hero { padding: 80px 0 60px; text-align: center; background: var(--gradient-hero); position: relative; overflow: hidden; margin: 0 0 50px 0; border-bottom: 1px solid #333}
     .hero::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 50% 50%, rgba(99,102,241,0.1) 0%, transparent 50%); animation: pulse 8s ease-in-out infinite; }
     @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.1); opacity: 0.8; } }
     .hero-content { position: relative; z-index: 1; }
