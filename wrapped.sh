@@ -84,6 +84,8 @@ fi
 : "${OUT_SUMMARY:=wrapped_summary.txt}"
 : "${OUT_JSON:=wrapped.json}"
 : "${AUTHOR_ALIASES_FILE:=}"
+# Accent color theme (hex without #): violet, indigo, blue, cyan, teal, green, orange, red, pink
+: "${ACCENT_COLOR:=violet}"
 
 #############################################
 # Author alias loading
@@ -150,6 +152,50 @@ echo "========================================"
 echo ""
 
 #############################################
+# Color Theme
+#############################################
+get_accent_colors() {
+  case "$1" in
+    violet)   echo "#7c3aed #8b5cf6 #a855f7 124,58,237" ;;
+    indigo)   echo "#4f46e5 #6366f1 #818cf8 79,70,229" ;;
+    blue)     echo "#2563eb #3b82f6 #60a5fa 37,99,235" ;;
+    cyan)     echo "#0891b2 #06b6d4 #22d3ee 8,145,178" ;;
+    teal)     echo "#0d9488 #14b8a6 #2dd4bf 13,148,136" ;;
+    green)    echo "#059669 #10b981 #34d399 5,150,105" ;;
+    orange)   echo "#ea580c #f97316 #fb923c 234,88,12" ;;
+    red)      echo "#dc2626 #ef4444 #f87171 220,38,38" ;;
+    pink)     echo "#db2777 #ec4899 #f472b6 219,39,119" ;;
+    *)        echo "#7c3aed #8b5cf6 #a855f7 124,58,237" ;; # default violet
+  esac
+}
+
+ACCENT_COLORS=$(get_accent_colors "$ACCENT_COLOR")
+ACCENT_1=$(echo "$ACCENT_COLORS" | awk '{print $1}')
+ACCENT_2=$(echo "$ACCENT_COLORS" | awk '{print $2}')
+ACCENT_3=$(echo "$ACCENT_COLORS" | awk '{print $3}')
+ACCENT_RGB=$(echo "$ACCENT_COLORS" | awk '{print $4}')
+
+#############################################
+# Date Formatting (YYYY-MM-DD -> "Jan 1, 2025")
+#############################################
+format_date() {
+  date_str="$1"
+  # Extract year, month, day
+  year=$(echo "$date_str" | cut -d'-' -f1)
+  month=$(echo "$date_str" | cut -d'-' -f2)
+  day=$(echo "$date_str" | cut -d'-' -f3 | sed 's/^0//')
+
+  case "$month" in
+    01) mon="Jan" ;; 02) mon="Feb" ;; 03) mon="Mar" ;; 04) mon="Apr" ;;
+    05) mon="May" ;; 06) mon="Jun" ;; 07) mon="Jul" ;; 08) mon="Aug" ;;
+    09) mon="Sep" ;; 10) mon="Oct" ;; 11) mon="Nov" ;; 12) mon="Dec" ;;
+    *) mon="$month" ;;
+  esac
+
+  echo "$mon $day, $year"
+}
+
+#############################################
 # HTML Generation Function
 #############################################
 generate_html_from_json() {
@@ -160,6 +206,8 @@ generate_html_from_json() {
 
   since="$(jq -r '.period.since // "—"' "$input_json")"
   until="$(jq -r '.period.until // "—"' "$input_json")"
+  since_fmt="$(format_date "$since")"
+  until_fmt="$(format_date "$until")"
 
   total_commits="$(jq -r '.totals.commits // 0' "$input_json")"
   total_added="$(jq -r '.totals.lines_added // 0' "$input_json")"
@@ -217,18 +265,18 @@ generate_html_from_json() {
       --text-primary: #ffffff;
       --text-secondary: rgba(255,255,255,0.6);
       --text-muted: rgba(255,255,255,0.4);
-      --accent-1: #6366f1;
-      --accent-2: #8b5cf6;
-      --accent-3: #a855f7;
+      --accent-1: ${ACCENT_1};
+      --accent-2: ${ACCENT_2};
+      --accent-3: ${ACCENT_3};
       --green: #10b981;
       --red: #ef4444;
-      --gradient-1: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
-      --gradient-hero: linear-gradient(180deg, rgba(99,102,241,0.15) 0%, transparent 50%);
+      --gradient-1: linear-gradient(135deg, ${ACCENT_1} 0%, ${ACCENT_2} 50%, ${ACCENT_3} 100%);
+      --gradient-hero: linear-gradient(180deg, rgba(${ACCENT_RGB},0.15) 0%, transparent 50%);
     }
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-dark); color: var(--text-primary); min-height: 100vh; line-height: 1.5; }
     .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
     .hero { padding: 80px 0 60px; text-align: center; background: var(--gradient-hero); position: relative; overflow: hidden; margin: 0 0 50px 0; border-bottom: 1px solid #333}
-    .hero::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 50% 50%, rgba(99,102,241,0.1) 0%, transparent 50%); animation: pulse 8s ease-in-out infinite; }
+    .hero::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 50% 50%, rgba(${ACCENT_RGB},0.1) 0%, transparent 50%); animation: pulse 8s ease-in-out infinite; }
     @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.1); opacity: 0.8; } }
     .hero-content { position: relative; z-index: 1; }
     .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 100px; font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; }
@@ -239,7 +287,7 @@ generate_html_from_json() {
     @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 500px) { .stats-grid { grid-template-columns: 1fr; } }
     .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; transition: all 0.3s ease; position: relative; overflow: hidden; }
-    .stat-card:hover { background: var(--bg-card-hover); transform: translateY(-4px); border-color: rgba(99,102,241,0.3); }
+    .stat-card:hover { background: var(--bg-card-hover); transform: translateY(-4px); border-color: rgba(${ACCENT_RGB},0.3); }
     .stat-card.highlight { background: var(--gradient-1); border: none; }
     .stat-card.highlight .stat-label, .stat-card.highlight .stat-value { color: white; }
     .stat-label { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 12px; }
@@ -258,29 +306,35 @@ generate_html_from_json() {
     .highlight-value { font-size: 18px; font-weight: 700; color: var(--text-primary); word-break: break-word; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; overflow: hidden; }
+    @media (max-width: 500px) { .card { padding: 16px; border-radius: 14px; } }
     .card-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
     .card-title .emoji { font-size: 20px; }
-    table { width: 100%; border-collapse: collapse; }
-    th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); padding: 0 12px 16px; border-bottom: 1px solid var(--border); }
+    .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 8px; }
+    @media (max-width: 500px) { .table-wrapper { margin: 0 -16px; padding: 0 16px 8px; } }
+    table { width: 100%; border-collapse: collapse; min-width: 320px; }
+    th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); padding: 0 12px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th:last-child, td:last-child { text-align: right; }
     td { padding: 14px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    @media (max-width: 500px) { td { padding: 10px 8px; font-size: 13px; } th { padding: 0 8px 12px; font-size: 10px; } }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255,255,255,0.02); }
-    .author-name, .repo-name { font-weight: 600; color: var(--text-primary); }
-    .num { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; text-align: right; }
+    .author-name, .repo-name { font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+    .num { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; text-align: right; white-space: nowrap; }
+    @media (max-width: 500px) { .num { font-size: 12px; } }
     .green { color: var(--green); }
     .red { color: var(--red); }
     .bar-container { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--gradient-1); border-radius: 100px; transition: width 0.5s ease; }
-    .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .time-item { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 12px; text-align: center; }
-    .time-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
-    .time-value { font-size: 18px; font-weight: 700; color: var(--text-primary); }
-    .weekday-grid { display: flex; gap: 8px; }
-    .weekday-item { flex: 1; background: rgba(255,255,255,0.03); border-radius: 12px; padding: 16px 8px; text-align: center; }
-    .weekday-name { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
-    .weekday-value { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    .scroll-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 8px; }
+    .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; min-width: 300px; }
+    .time-item { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 12px 8px; text-align: center; white-space: nowrap; }
+    .time-label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .time-value { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    .weekday-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; min-width: 350px; }
+    .weekday-item { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 12px 4px; text-align: center; }
+    .weekday-name { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .weekday-value { font-size: 14px; font-weight: 700; color: var(--text-primary); }
     .footer { text-align: center; padding: 60px 0; color: var(--text-muted); font-size: 14px; }
     .footer a { color: var(--accent-2); text-decoration: none; }
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
@@ -299,7 +353,7 @@ generate_html_from_json() {
         GitHub Wrapped
       </div>
       <h1>${since%%-*}</h1>
-      <p class="hero-period">${since} → ${until}</p>
+      <p class="hero-period">${since_fmt} → ${until_fmt}</p>
     </div>
   </section>
   <div class="container">
@@ -341,11 +395,11 @@ generate_html_from_json() {
       <div class="two-col">
         <div class="card">
           <div class="card-title"><span class="emoji">🏆</span> By Commits</div>
-          <table><thead><tr><th>Author</th><th>Commits</th></tr></thead><tbody>${authors_commits_rows}</tbody></table>
+          <div class="table-wrapper"><table><thead><tr><th>Author</th><th>Commits</th></tr></thead><tbody>${authors_commits_rows}</tbody></table></div>
         </div>
         <div class="card">
           <div class="card-title"><span class="emoji">📊</span> By Churn</div>
-          <table><thead><tr><th>Author</th><th style="text-align:right">Added</th><th style="text-align:right">Removed</th><th style="text-align:right">Total</th></tr></thead><tbody>${authors_churn_rows}</tbody></table>
+          <div class="table-wrapper"><table><thead><tr><th>Author</th><th style="text-align:right">Added</th><th style="text-align:right">Removed</th><th style="text-align:right">Total</th></tr></thead><tbody>${authors_churn_rows}</tbody></table></div>
         </div>
       </div>
     </section>
@@ -355,8 +409,8 @@ generate_html_from_json() {
         <h2 class="section-title">Time Wrapped</h2>
       </div>
       <div class="two-col">
-        <div class="card"><div class="card-title"><span class="emoji">🕐</span> Top Hours</div><div class="time-grid">${top_hours_rows}</div></div>
-        <div class="card"><div class="card-title"><span class="emoji">📅</span> Weekday Activity</div><div class="weekday-grid">${weekdays_rows}</div></div>
+        <div class="card"><div class="card-title"><span class="emoji">🕐</span> Top Hours</div><div class="scroll-wrapper"><div class="time-grid">${top_hours_rows}</div></div></div>
+        <div class="card"><div class="card-title"><span class="emoji">📅</span> Weekday Activity</div><div class="scroll-wrapper"><div class="weekday-grid">${weekdays_rows}</div></div></div>
       </div>
     </section>
     <section class="section">
@@ -365,7 +419,7 @@ generate_html_from_json() {
         <h2 class="section-title">Top Repositories</h2>
       </div>
       <div class="card">
-        <table><thead><tr><th>Repository</th><th style="text-align:right">Commits</th><th style="text-align:right">Added</th><th style="text-align:right">Removed</th><th style="text-align:left">Activity</th></tr></thead><tbody>${repos_rows}</tbody></table>
+        <div class="table-wrapper"><table><thead><tr><th>Repository</th><th style="text-align:right">Commits</th><th style="text-align:right">Added</th><th style="text-align:right">Removed</th><th style="text-align:left">Activity</th></tr></thead><tbody>${repos_rows}</tbody></table></div>
       </div>
     </section>
   </div>

@@ -148,6 +148,7 @@ CONFIG_FILE=./wrapped.conf ./wrapped.sh
 | `DEFAULT_BRANCH_ONLY` | No | `true` | Only analyze default branch |
 | `TOP_N` | No | `10` | Number of top entries to show |
 | `AUTHOR_ALIASES_FILE` | No | - | Path to author aliases file |
+| `ACCENT_COLOR` | No | `violet` | Theme color: `violet`, `indigo`, `blue`, `cyan`, `teal`, `green`, `orange`, `red`, `pink` |
 | `GENERATE_HTML` | No | `true` | Generate HTML output |
 | `GENERATE_NOTION_MD` | No | `true` | Generate Notion Markdown |
 | `OUT_HTML` | No | `wrapped.html` | HTML output filename |

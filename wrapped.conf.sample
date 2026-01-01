@@ -19,3 +19,5 @@ GENERATE_NOTION_MD=true
 
 OUT_HTML="wrapped.html"
 OUT_NOTION_MD="NOTION.md"
+
+ACCENT_COLOR=violet #violet, indigo, cyan, teal, green, orange, red, pink
